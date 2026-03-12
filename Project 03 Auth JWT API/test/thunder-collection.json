@@ -1,0 +1,171 @@
+{
+  "client": "Thunder Client",
+  "collectionName": "JWT Auth API",
+  "collectionId": "jwt-auth-api-v1",
+  "environmentName": "Development",
+  "requests": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{BASE_URL}}/health",
+        "headers": []
+      }
+    },
+    {
+      "name": "Register User",
+      "request": {
+        "method": "POST",
+        "url": "{{BASE_URL}}/api/auth/register",
+        "headers": [
+          {
+            "name": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "type": "json",
+          "raw": "{\n  \"name\": \"Test User\",\n  \"email\": \"test{{$timestamp}}@example.com\",\n  \"password\": \"password123\"\n}"
+        }
+      },
+      "tests": {
+        "assertions": [
+          "Status code is 201",
+          "Response has token",
+          "Response has user"
+        ]
+      },
+      "vars": {
+        "USER_EMAIL": "{{response.data.user.email}}",
+        "USER_TOKEN": "{{response.data.token}}"
+      }
+    },
+    {
+      "name": "Login User",
+      "request": {
+        "method": "POST",
+        "url": "{{BASE_URL}}/api/auth/login",
+        "headers": [
+          {
+            "name": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "type": "json",
+          "raw": "{\n  \"email\": \"{{USER_EMAIL}}\",\n  \"password\": \"password123\"\n}"
+        }
+      },
+      "tests": {
+        "assertions": [
+          "Status code is 200",
+          "Response has token"
+        ]
+      },
+      "vars": {
+        "AUTH_TOKEN": "{{response.data.token}}",
+        "REFRESH_TOKEN": "{{response.data.refreshToken}}",
+        "USER_ID": "{{response.data.user._id}}"
+      }
+    },
+    {
+      "name": "Get Profile (Protected)",
+      "request": {
+        "method": "GET",
+        "url": "{{BASE_URL}}/api/auth/profile",
+        "headers": [
+          {
+            "name": "Authorization",
+            "value": "Bearer {{AUTH_TOKEN}}"
+          }
+        ]
+      },
+      "tests": {
+        "assertions": [
+          "Status code is 200",
+          "Response has user data"
+        ]
+      }
+    },
+    {
+      "name": "Refresh Token",
+      "request": {
+        "method": "POST",
+        "url": "{{BASE_URL}}/api/auth/refresh-token",
+        "headers": [
+          {
+            "name": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "type": "json",
+          "raw": "{\n  \"refreshToken\": \"{{REFRESH_TOKEN}}\"\n}"
+        }
+      },
+      "tests": {
+        "assertions": [
+          "Status code is 200",
+          "Response has new token"
+        ]
+      }
+    },
+    {
+      "name": "Update User (Self)",
+      "request": {
+        "method": "PUT",
+        "url": "{{BASE_URL}}/api/users/{{USER_ID}}",
+        "headers": [
+          {
+            "name": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "name": "Authorization",
+            "value": "Bearer {{AUTH_TOKEN}}"
+          }
+        ],
+        "body": {
+          "type": "json",
+          "raw": "{\n  \"name\": \"Updated Name\"\n}"
+        }
+      },
+      "tests": {
+        "assertions": [
+          "Status code is 200",
+          "Response data name is Updated Name"
+        ]
+      }
+    },
+    {
+      "name": "Logout",
+      "request": {
+        "method": "POST",
+        "url": "{{BASE_URL}}/api/auth/logout",
+        "headers": [
+          {
+            "name": "Authorization",
+            "value": "Bearer {{AUTH_TOKEN}}"
+          }
+        ]
+      },
+      "tests": {
+        "assertions": [
+          "Status code is 200"
+        ]
+      }
+    }
+  ],
+  "environments": [
+    {
+      "name": "Development",
+      "values": [
+        {
+          "name": "BASE_URL",
+          "value": "http://localhost:3000",
+          "isEnabled": true
+        }
+      ]
+    }
+  ]
+}
